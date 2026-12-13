@@ -6,7 +6,7 @@ h = ro-ri;
 A = ti*(bi-t) + to*(bo-t) + h*t;
 
 rc= ri + (1/2*h^2*t + 1/2*ti^2*(bi-t) + to*(bo-t)*(h-to/2))/A;
-rn= A/(bi*log((ri+t)/ri)+t*log((ro-to)/(ri+ti))+bo*log(ro/(ro-to)));
+rn= A/(bi*log((ri+ti)/ri)+t*log((ro-to)/(ri+ti))+bo*log(ro/(ro-to)));
 
 I = t*h^3/12       + (h*t)*(rc-ri-h/2)^2 + ...
     ti^3*(bi-t)/12 + (ti*(bi-t))*(rc-ri-ti/2)^2 + ...

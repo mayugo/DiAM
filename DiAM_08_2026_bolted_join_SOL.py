@@ -180,53 +180,54 @@ for d in (8, 10):
     plt.close(fig)
 
 # =============================================================
-# FIGURA 2) Diagrama de rigideses (esquerra) i de forces (dreta): cas 1.M8 (dalt) i cas 1.M10 (baix)
+# FIGURA 2) Diagrama de rigideses (esquerra) i de forces (dreta): una figura per geometria, cas k.M8 (dalt) i k.M10 (baix)
 # =============================================================
-DMAX = max(cas[k]['Fp']/cas[k]['kb'] for k in (0, 1))*1.5   # mm, mateixa escala de desplaçaments
 plt.rcParams.update({'font.size': 15})
-fig, axs = plt.subplots(2, 2, figsize=(12, 9))
-for row, nom in enumerate(("M8", "M10")):
-    r = cas[row]
-    kb, km, Fi, Fp, C = r['kb'], r['km'], r['Fi'], r['Fp'], r['C']
-    P0 = Fi/(1 - C)
-    # ---- esquerra: rigideses (desplaçament del pern respecte de l'estat lliure, mm)
-    ax = axs[row, 0]
-    di = Fi/kb; dp = Fp/kb; ds = di + Fi/km             # precàrrega, F_b = F_p, separació (F_m = 0)
-    Fs = kb*ds                                          # F_b a la separació
-    ax.plot([0, ds], [0, Fs/1e3], c=BL, lw=2, label="pern  $k_b$")
-    ax.plot([ds, dp], [Fs/1e3, Fp/1e3], c=BL, lw=2, ls="--")
-    ax.plot([ds, dp], [Fs/1e3, Fp/1e3], "o", c=BL, ms=7)
-    ax.plot([di, ds], [Fi/1e3, 0], c=RD, lw=2, label="peces  $k_m$")
-    ax.plot([ds, DMAX], [0, 0], c=RD, lw=2, ls="--")    # F_m = 0 a partir d'aquí
-    ax.plot([ds], [0], "o", c=RD, ms=7, clip_on=False)
-    ax.axhline(Fp/1e3, c="k", ls="--", lw=1); ax.text(0.015*DMAX, Fp/1e3 + 0.5, "$F_p$", fontsize=16, ha="left")
-    ax.axhline(Fi/1e3, c="k", ls="--", lw=1); ax.text(0.015*DMAX, Fi/1e3 + 0.5, "$F_i$", fontsize=16, ha="left")
-    ax.axvline(ds, c=RD, ls="--", lw=1); ax.axvline(dp, c=BL, ls="--", lw=1)
-    ax.plot([di], [Fi/1e3], "o", mfc="w", mec="k", mew=1.5, ms=8, zorder=5)
-    ax.text(0.985, 0.04, f"$k_b$ = {kb/1e3:.0f} kN/mm\n$k_m$ = {km/1e3:.0f} kN/mm\nC = {C:.3f}", transform=ax.transAxes,
-            fontsize=13, ha="right", va="bottom", linespacing=1.4)
-    ax.set_xlabel("desplaçament $\\delta$ [mm]"); ax.set_ylabel("força [kN]")
-    ax.text(0.04, 0.95, f"cas 1.{nom}", transform=ax.transAxes, fontsize=15, fontweight="bold", va="top")
-    ax.grid(alpha=0.3)
-    ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=13, ncol=2, columnspacing=1.0, handlelength=1.4)
-    ax.set_xlim(0, DMAX); ax.set_ylim(0, YMAX); ax.set_box_aspect(YMAX/XMAX)
-    # ---- dreta: forces en funció de la càrrega externa per pern P (mateixa escala en kN als dos eixos)
-    ax = axs[row, 1]
-    ax.plot([0, YMAX], [0, YMAX], c="0.6", lw=0.7)      # línia fina a 45 graus (F = P)
-    ax.plot([0, P0/1e3], [Fi/1e3, P0/1e3], c=BL, lw=2, label="pern  $F_b$")
-    ax.plot([P0/1e3, Fp/1e3], [P0/1e3, Fp/1e3], c=BL, lw=2, ls="--")   # separada: el pern porta tota la càrrega
-    ax.plot([P0/1e3, Fp/1e3], [P0/1e3, Fp/1e3], "o", c=BL, ms=7)
-    ax.plot([0, P0/1e3], [Fi/1e3, 0], c=RD, lw=2, label="peces  $F_m$")
-    ax.plot([P0/1e3, XMAX], [0, 0], c=RD, lw=2, ls="--")
-    ax.plot([P0/1e3], [0], "o", c=RD, ms=7, clip_on=False)
-    ax.axhline(Fp/1e3, c="k", ls="--", lw=1); ax.text(0.98*XMAX, Fp/1e3 + 0.5, "$F_p$", fontsize=16, ha="right")
-    ax.axhline(Fi/1e3, c="k", ls="--", lw=1); ax.text(0.98*XMAX, Fi/1e3 + 0.5, "$F_i$", fontsize=16, ha="right")
-    ax.text(0.04, 0.95, f"cas 1.{nom}", transform=ax.transAxes, fontsize=15, fontweight="bold", va="top")
-    ax.text(0.97, 0.05, f"C = {C:.3f}", transform=ax.transAxes, fontsize=15, ha="right", va="bottom")
-    ax.axvline(P0/1e3, c=RD, ls="--", lw=1); ax.axvline(Fp/1e3, c=BL, ls="--", lw=1)
-    ax.plot([0], [Fi/1e3], "o", mfc="w", mec="k", mew=1.5, ms=8, zorder=5, clip_on=False)
-    ax.set_xlabel("càrrega externa per pern $P$ [kN]"); ax.set_ylabel("força [kN]")
-    ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.15), fontsize=13); ax.grid(alpha=0.3)
-    ax.set_xlim(0, XMAX); ax.set_ylim(0, YMAX); ax.set_aspect("equal", adjustable="box")
-fig.tight_layout(); fig.savefig("figures/DiAM_08_diagrama_junta.pdf"); fig.savefig("figures/DiAM_08_diagrama_junta.png", dpi=150)
-plt.close(fig)
+for g in range(4):                                         # geometries 1 a 4
+    DMAX = max(cas[2*g + k]['Fp']/cas[2*g + k]['kb'] for k in (0, 1))*1.5   # mm, mateixa escala de desplaçaments
+    fig, axs = plt.subplots(2, 2, figsize=(12, 9))
+    for row, nom in enumerate(("M8", "M10")):
+        r = cas[2*g + row]
+        kb, km, Fi, Fp, C = r['kb'], r['km'], r['Fi'], r['Fp'], r['C']
+        P0 = Fi/(1 - C)
+        # ---- esquerra: rigideses (desplaçament del pern respecte de l'estat lliure, mm)
+        ax = axs[row, 0]
+        di = Fi/kb; dp = Fp/kb; ds = di + Fi/km             # precàrrega, F_b = F_p, separació (F_m = 0)
+        Fs = kb*ds                                          # F_b a la separació
+        ax.plot([0, ds], [0, Fs/1e3], c=BL, lw=2, label="pern  $k_b$")
+        ax.plot([ds, dp], [Fs/1e3, Fp/1e3], c=BL, lw=2, ls="--")
+        ax.plot([ds, dp], [Fs/1e3, Fp/1e3], "o", c=BL, ms=7)
+        ax.plot([di, ds], [Fi/1e3, 0], c=RD, lw=2, label="peces  $k_m$")
+        ax.plot([ds, DMAX], [0, 0], c=RD, lw=2, ls="--")    # F_m = 0 a partir d'aquí
+        ax.plot([ds], [0], "o", c=RD, ms=7, clip_on=False)
+        ax.axhline(Fp/1e3, c="k", ls="--", lw=1); ax.text(0.015*DMAX, Fp/1e3 + 0.5, "$F_p$", fontsize=16, ha="left")
+        ax.axhline(Fi/1e3, c="k", ls="--", lw=1); ax.text(0.015*DMAX, Fi/1e3 + 0.5, "$F_i$", fontsize=16, ha="left")
+        ax.axvline(ds, c=RD, ls="--", lw=1); ax.axvline(dp, c=BL, ls="--", lw=1)
+        ax.plot([di], [Fi/1e3], "o", mfc="w", mec="k", mew=1.5, ms=8, zorder=5)
+        ax.text(0.985, 0.04, f"$k_b$ = {kb/1e3:.0f} kN/mm\n$k_m$ = {km/1e3:.0f} kN/mm\nC = {C:.3f}", transform=ax.transAxes,
+                fontsize=13, ha="right", va="bottom", linespacing=1.4)
+        ax.set_xlabel("desplaçament $\\delta$ [mm]"); ax.set_ylabel("força [kN]")
+        ax.text(0.04, 0.95, f"cas {g+1}.{nom}", transform=ax.transAxes, fontsize=15, fontweight="bold", va="top")
+        ax.grid(alpha=0.3)
+        ax.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=13, ncol=2, columnspacing=1.0, handlelength=1.4)
+        ax.set_xlim(0, DMAX); ax.set_ylim(0, YMAX); ax.set_box_aspect(YMAX/XMAX)
+        # ---- dreta: forces en funció de la càrrega externa per pern P (mateixa escala en kN als dos eixos)
+        ax = axs[row, 1]
+        ax.plot([0, YMAX], [0, YMAX], c="0.6", lw=0.7)      # línia fina a 45 graus (F = P)
+        ax.plot([0, P0/1e3], [Fi/1e3, P0/1e3], c=BL, lw=2, label="pern  $F_b$")
+        ax.plot([P0/1e3, Fp/1e3], [P0/1e3, Fp/1e3], c=BL, lw=2, ls="--")   # separada: el pern porta tota la càrrega
+        ax.plot([P0/1e3, Fp/1e3], [P0/1e3, Fp/1e3], "o", c=BL, ms=7)
+        ax.plot([0, P0/1e3], [Fi/1e3, 0], c=RD, lw=2, label="peces  $F_m$")
+        ax.plot([P0/1e3, XMAX], [0, 0], c=RD, lw=2, ls="--")
+        ax.plot([P0/1e3], [0], "o", c=RD, ms=7, clip_on=False)
+        ax.axhline(Fp/1e3, c="k", ls="--", lw=1); ax.text(0.98*XMAX, Fp/1e3 + 0.5, "$F_p$", fontsize=16, ha="right")
+        ax.axhline(Fi/1e3, c="k", ls="--", lw=1); ax.text(0.98*XMAX, Fi/1e3 + 0.5, "$F_i$", fontsize=16, ha="right")
+        ax.text(0.04, 0.95, f"cas {g+1}.{nom}", transform=ax.transAxes, fontsize=15, fontweight="bold", va="top")
+        ax.text(0.97, 0.05, f"C = {C:.3f}", transform=ax.transAxes, fontsize=15, ha="right", va="bottom")
+        ax.axvline(P0/1e3, c=RD, ls="--", lw=1); ax.axvline(Fp/1e3, c=BL, ls="--", lw=1)
+        ax.plot([0], [Fi/1e3], "o", mfc="w", mec="k", mew=1.5, ms=8, zorder=5, clip_on=False)
+        ax.set_xlabel("càrrega externa per pern $P$ [kN]"); ax.set_ylabel("força [kN]")
+        ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.15), fontsize=13); ax.grid(alpha=0.3)
+        ax.set_xlim(0, XMAX); ax.set_ylim(0, YMAX); ax.set_aspect("equal", adjustable="box")
+    fig.tight_layout(); fig.savefig(f"figures/DiAM_08_diagrama_junta_{g+1}.pdf"); fig.savefig(f"figures/DiAM_08_diagrama_junta_{g+1}.png", dpi=150)
+    plt.close(fig)

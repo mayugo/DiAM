@@ -1,7 +1,7 @@
 function [ K_t] = K_t_rodo_axial( D_d , r_d, i_flag )
 %Calcula la K_t d'un rodó sotmés a tracció amb un canvi de secció de D a d:
 %   D = diàmetre gran; d= diàmetre petit; r=radi de l'entalla
-%   D_d = D/d ; r_d = r/D
+%   D_d = D/d ; r_d = r/d
 %   i_flag = 1, si es vol K_t per tensió normal
 %   i_flag <> 1, si es vol K_t per von Mises
 

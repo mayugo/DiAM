@@ -2,7 +2,7 @@
 % roscats a una bancada rígida.
 % Resolució de l'exercici (apartats 1 a 5) i figures:
 %   figures/DiAM_08_con_casos_M8.pdf i _M10.pdf   doble con de pressions dins de la peça per a cada cas
-%   figures/DiAM_08_diagrama_junta.pdf            repartiment de la càrrega entre pern i peces
+%   figures/DiAM_08_diagrama_junta_1.pdf ... _4.pdf   repartiment de la càrrega entre pern i peces
 % (Cal MATLAB R2020a o posterior: funcions locals al final de l'script i exportgraphics.)
 clear; close all; clc
 
@@ -137,12 +137,13 @@ for d = d_bolts
     close(fig)
 end
 
-%% FIGURA 2) Diagrama de rigideses (esquerra) i de forces (dreta): cas 1.M8 (dalt) i cas 1.M10 (baix)
-DMAX = max(cas(1).Fp/cas(1).kb, cas(2).Fp/cas(2).kb)*1.5;   % mm, mateixa escala de desplaçaments
+%% FIGURA 2) Diagrama de rigideses (esquerra) i de forces (dreta): una figura per geometria, cas k.M8 (dalt) i k.M10 (baix)
 noms = {'M8', 'M10'};
+for g = 1:4                                       % geometries 1 a 4
+DMAX = max(cas(2*g-1).Fp/cas(2*g-1).kb, cas(2*g).Fp/cas(2*g).kb)*1.5;   % mm, mateixa escala de desplaçaments
 fig = figure('Units', 'centimeters', 'Position', [2 2 30 22.5], 'Color', 'w');
 for row = 1:2
-    r = cas(row);
+    r = cas(2*g - 2 + row);
     kb = r.kb; km = r.km; Fi = r.Fi; Fp = r.Fp; C = r.C;
     P0 = Fi/(1 - C);
     % ---- esquerra: rigideses (desplaçament del pern respecte de l'estat lliure, mm)
@@ -162,7 +163,7 @@ for row = 1:2
     text(0.985*DMAX, 0.04*YMAX, sprintf('$k_b$ = %.0f kN/mm\n$k_m$ = %.0f kN/mm\nC = %.3f', kb/1e3, km/1e3, C), ...
         'Interpreter', 'latex', 'FontSize', 13, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'bottom');
     xlabel('desplaçament $\delta$ [mm]', 'Interpreter', 'latex'); ylabel('força [kN]');
-    text(0.04*DMAX, 0.95*YMAX, ['cas 1.' noms{row}], 'FontSize', 15, 'FontWeight', 'bold', 'VerticalAlignment', 'top');
+    text(0.04*DMAX, 0.95*YMAX, sprintf('cas %d.%s', g, noms{row}), 'FontSize', 15, 'FontWeight', 'bold', 'VerticalAlignment', 'top');
     legend([h1 h2], {'pern  $k_b$', 'peces  $k_m$'}, 'Interpreter', 'latex', 'Location', 'northeast', ...
         'Orientation', 'horizontal', 'FontSize', 13);
     xlim([0 DMAX]); ylim([0 YMAX]); pbaspect([XMAX YMAX 1]); set(ax, 'FontSize', 14);
@@ -177,7 +178,7 @@ for row = 1:2
     plot(P0/1e3, 0, 'o', 'Color', RD, 'MarkerFaceColor', RD, 'MarkerSize', 7, 'Clipping', 'off');
     yline(Fp/1e3, 'k--'); text(0.98*XMAX, Fp/1e3 + 0.9, '$F_p$', 'Interpreter', 'latex', 'FontSize', 16, 'HorizontalAlignment', 'right');
     yline(Fi/1e3, 'k--'); text(0.98*XMAX, Fi/1e3 + 0.9, '$F_i$', 'Interpreter', 'latex', 'FontSize', 16, 'HorizontalAlignment', 'right');
-    text(0.04*XMAX, 0.95*YMAX, ['cas 1.' noms{row}], 'FontSize', 15, 'FontWeight', 'bold', 'VerticalAlignment', 'top');
+    text(0.04*XMAX, 0.95*YMAX, sprintf('cas %d.%s', g, noms{row}), 'FontSize', 15, 'FontWeight', 'bold', 'VerticalAlignment', 'top');
     text(0.97*XMAX, 0.05*YMAX, sprintf('C = %.3f', C), 'FontSize', 15, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'bottom');
     xline(P0/1e3, '--', 'Color', RD); xline(Fp/1e3, '--', 'Color', BL);
     plot(0, Fi/1e3, 'o', 'MarkerEdgeColor', 'k', 'MarkerFaceColor', 'w', 'LineWidth', 1.5, 'MarkerSize', 8, 'Clipping', 'off');
@@ -185,9 +186,10 @@ for row = 1:2
     legend([h1 h2], {'pern  $F_b$', 'peces  $F_m$'}, 'Interpreter', 'latex', 'Location', 'southeast', 'FontSize', 13);
     axis equal; xlim([0 XMAX]); ylim([0 YMAX]); set(ax, 'FontSize', 14);
 end
-exportgraphics(fig, 'figures/DiAM_08_diagrama_junta.pdf', 'ContentType', 'vector');
-exportgraphics(fig, 'figures/DiAM_08_diagrama_junta.png', 'Resolution', 150);
+exportgraphics(fig, sprintf('figures/DiAM_08_diagrama_junta_%d.pdf', g), 'ContentType', 'vector');
+exportgraphics(fig, sprintf('figures/DiAM_08_diagrama_junta_%d.png', g), 'Resolution', 150);
 close(fig)
+end
 
 %% FUNCIONS
 function LT = LT_of(Lb, d)
